@@ -21,3 +21,4 @@ minimumReleaseAgeExclude:
   - zod@4.6.6
   - minimatch@11.0.1 || 11.0.8
   - cross-spawn@7.1.0
+  - semver@6.3.2 || 7.8.6

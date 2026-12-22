@@ -10,11 +10,10 @@
 # testing
 /coverage
 
-# next.js
+# build outputs
+/dist
 /.next/
 /out/
-
-# production
 /build
 
 # misc

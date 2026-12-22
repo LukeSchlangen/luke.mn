@@ -10,13 +10,13 @@
     previews = {
       web = {
         command = [
-          "npm"
+          "pnpm"
           "run"
           "dev"
           "--"
           "--port"
           "$PORT"
-          "--hostname"
+          "--host"
           "0.0.0.0"
         ];
         manager = "web";

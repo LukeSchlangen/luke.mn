@@ -1,0 +1,633 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light dark;
+}
+
+/* Theme colors controlled via HtmlHead data attributes on <html> */
+html[data-color="light"] {
+  color-scheme: light;
+}
+
+html[data-color="dark"] {
+  color-scheme: dark;
+}
+
+html[data-color="light"][data-vibe="standard"] body {
+  background-color: rgb(252, 200, 63);
+}
+
+html[data-color="light"][data-vibe="fun"] body {
+  background-color: rgb(233, 210, 106);
+}
+
+html[data-color="light"][data-vibe="professional"] body {
+  background-color: rgb(249, 249, 249);
+}
+
+html[data-color="dark"] body {
+  background-color: rgb(61, 61, 60);
+}
+
+/* Brand display fonts matching original Google Fonts setup */
+.font-jost {
+  font-family: "Jost", sans-serif;
+}
+
+.font-orbitron {
+  font-family: "Orbitron", sans-serif;
+}
+
+.command-list li {
+  display: list-item;
+  list-style-type: ">";
+  padding-inline-start: 1ch;
+}
+
+/* View Transition Names */
+.profile-image {
+  view-transition-name: profile-image;
+}
+
+.bio-card {
+  view-transition-name: bio-card;
+}
+
+.navbar {
+  view-transition-name: navbar;
+}
+
+::view-transition-group(navbar) {
+  z-index: 20;
+}
+
+::view-transition-old(navbar) {
+  display: none;
+  opacity: 0;
+}
+
+::view-transition-new(navbar) {
+  animation: none;
+  opacity: 1;
+}
+
+/* Stacking Order during View Transition:
+   The bio card is on top (z-index: 10) so the images slide down behind it.
+   The profile image group sits at z-index: 1. */
+::view-transition-group(bio-card) {
+  z-index: 10;
+}
+
+::view-transition-group(profile-image) {
+  z-index: 1;
+}
+
+/* Keep the bio card stationary and single-layered so shadows never double */
+::view-transition-old(bio-card) {
+  display: none;
+  opacity: 0;
+}
+
+::view-transition-new(bio-card) {
+  animation: none;
+  opacity: 1;
+}
+
+/* Ensure the image pair is clipped at the container bounds and isolated */
+::view-transition-image-pair(profile-image) {
+  isolation: isolate;
+  overflow: clip;
+  clip-path: inset(0 0 0 0);
+}
+
+/* Old image slides down behind the bio */
+@keyframes slide-down-behind-bio {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(100%);
+  }
+}
+
+/* New image slides up from behind the bio, in front of the old image */
+@keyframes slide-up-from-bio {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+::view-transition-old(profile-image) {
+  z-index: 1;
+  mix-blend-mode: normal;
+  animation: 500ms cubic-bezier(0.4, 0, 0.2, 1) both slide-down-behind-bio;
+}
+
+::view-transition-new(profile-image) {
+  z-index: 2;
+  mix-blend-mode: normal;
+  animation: 500ms cubic-bezier(0.4, 0, 0.2, 1) both slide-up-from-bio;
+}
+
+/* Synchronize background color crossfade with headshot slide */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 500ms;
+  mix-blend-mode: normal;
+}
+
+/* Accessibility: respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* Quiz Viewport Animations */
+@keyframes spin-gradient {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes draw-border {
+  from {
+    stroke-dashoffset: 102;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes shimmer-move {
+  0% {
+    background-position: 0% 0%;
+  }
+  50% {
+    background-position: 100% 100%;
+  }
+  100% {
+    background-position: 0% 0%;
+  }
+}
+
+@keyframes aurora-wave-1 {
+  0% {
+    transform: translateY(0) scale(1) rotate(0deg);
+    opacity: 0.4;
+  }
+  50% {
+    transform: translateY(-18%) scale(1.25) rotate(12deg);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateY(0) scale(1) rotate(0deg);
+    opacity: 0.4;
+  }
+}
+
+@keyframes aurora-wave-2 {
+  0% {
+    transform: translateY(0) scale(1) rotate(0deg);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translateY(22%) scale(1.35) rotate(-15deg);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateY(0) scale(1) rotate(0deg);
+    opacity: 0.45;
+  }
+}
+
+@keyframes aurora-wave-3 {
+  0% {
+    transform: translateY(0) scale(1.1) rotate(0deg);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translateY(-16%) scale(0.9) rotate(14deg);
+    opacity: 0.75;
+  }
+  100% {
+    transform: translateY(0) scale(1.1) rotate(0deg);
+    opacity: 0.35;
+  }
+}
+
+@keyframes blob-bounce-1 {
+  0% {
+    transform: translate(0px, 0px) scale(1) rotate(0deg);
+  }
+  33% {
+    transform: translate(120px, -150px) scale(1.4) rotate(60deg);
+  }
+  66% {
+    transform: translate(-80px, 90px) scale(0.6) rotate(-60deg);
+  }
+  100% {
+    transform: translate(0px, 0px) scale(1) rotate(0deg);
+  }
+}
+
+@keyframes blob-bounce-2 {
+  0% {
+    transform: translate(0px, 0px) scale(1.2) rotate(0deg);
+  }
+  33% {
+    transform: translate(-140px, 110px) scale(0.7) rotate(-45deg);
+  }
+  66% {
+    transform: translate(110px, -80px) scale(1.5) rotate(90deg);
+  }
+  100% {
+    transform: translate(0px, 0px) scale(1.2) rotate(0deg);
+  }
+}
+
+@keyframes blob-bounce-3 {
+  0% {
+    transform: translate(0px, 0px) scale(0.9) rotate(0deg);
+  }
+  50% {
+    transform: translate(130px, 130px) scale(1.3) rotate(120deg);
+  }
+  100% {
+    transform: translate(0px, 0px) scale(0.9) rotate(0deg);
+  }
+}
+
+@keyframes radial-pulse-1 {
+  0% {
+    transform: scale(0.8) translate(0%, 0%);
+    opacity: 0.4;
+  }
+  50% {
+    transform: scale(1.55) translate(12%, -10%);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(0.8) translate(0%, 0%);
+    opacity: 0.4;
+  }
+}
+
+@keyframes radial-pulse-2 {
+  0% {
+    transform: scale(1.25) translate(0%, 0%);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(0.7) translate(-15%, 12%);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(1.25) translate(0%, 0%);
+    opacity: 0.45;
+  }
+}
+
+@keyframes cosmic-spin {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(180deg) scale(1.3);
+  }
+  100% {
+    transform: rotate(360deg) scale(1);
+  }
+}
+
+@keyframes star-twinkle {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: scale(0.65);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.65);
+  }
+}
+
+@keyframes firefly-drift {
+  0% {
+    transform: translateY(110%) translateX(var(--start-x, 0px));
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.95;
+  }
+  85% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateY(-10%)
+      translateX(calc(var(--start-x, 0px) + var(--drift-x, 40px)));
+    opacity: 0;
+  }
+}
+
+@keyframes warp-travel {
+  0% {
+    transform: translate(-50%, -50%) scale(0.05) rotate(var(--angle, 0deg));
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.8) translate(0px, 200px)
+      rotate(var(--angle, 0deg));
+    opacity: 0;
+  }
+}
+
+@keyframes laser-sweep-1 {
+  0% {
+    transform: translate(-100%, -100%) rotate(-45deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.95;
+  }
+  85% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(200%, 200%) rotate(-45deg);
+    opacity: 0;
+  }
+}
+
+@keyframes laser-sweep-2 {
+  0% {
+    transform: translate(200%, -100%) rotate(45deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.95;
+  }
+  85% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(-100%, 200%) rotate(45deg);
+    opacity: 0;
+  }
+}
+
+@keyframes vortex-spin-primary {
+  0% {
+    transform: rotate(0deg) scale(0.9);
+  }
+  50% {
+    transform: rotate(180deg) scale(1.4);
+  }
+  100% {
+    transform: rotate(360deg) scale(0.9);
+  }
+}
+
+@keyframes vortex-spin-secondary {
+  0% {
+    transform: rotate(360deg) scale(1.25);
+  }
+  50% {
+    transform: rotate(180deg) scale(0.75);
+  }
+  100% {
+    transform: rotate(0deg) scale(1.25);
+  }
+}
+
+@keyframes matrix-fall {
+  0% {
+    transform: translateY(-110%);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.85;
+  }
+  90% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateY(110%);
+    opacity: 0;
+  }
+}
+
+@keyframes logo-float-1 {
+  0% {
+    transform: translate(0px, 0px) rotate(0deg) scale(0.8);
+  }
+  33% {
+    transform: translate(100px, -120px) rotate(120deg) scale(1.1);
+  }
+  66% {
+    transform: translate(-50px, -240px) rotate(240deg) scale(0.7);
+  }
+  100% {
+    transform: translate(0px, 0px) rotate(360deg) scale(0.8);
+  }
+}
+
+@keyframes logo-float-2 {
+  0% {
+    transform: translate(0px, 0px) rotate(0deg) scale(1.1);
+  }
+  50% {
+    transform: translate(-120px, -180px) rotate(-180deg) scale(0.7);
+  }
+  100% {
+    transform: translate(0px, 0px) rotate(-360deg) scale(1.1);
+  }
+}
+
+@keyframes logo-float-3 {
+  0% {
+    transform: translate(0px, 0px) rotate(0deg) scale(0.9);
+  }
+  33% {
+    transform: translate(-80px, 150px) rotate(180deg) scale(1.2);
+  }
+  66% {
+    transform: translate(90px, -80px) rotate(90deg) scale(0.6);
+  }
+  100% {
+    transform: translate(0px, 0px) rotate(360deg) scale(0.9);
+  }
+}
+
+@keyframes logo-float-4 {
+  0% {
+    transform: translate(0px, 0px) rotate(360deg) scale(0.7);
+  }
+  50% {
+    transform: translate(110px, 140px) rotate(180deg) scale(1.1);
+  }
+  100% {
+    transform: translate(0px, 0px) rotate(0deg) scale(0.7);
+  }
+}
+
+@keyframes lava-goo-1 {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-320px) scale(1.3);
+  }
+}
+
+@keyframes lava-goo-2 {
+  0%,
+  100% {
+    transform: translateY(0) scale(1.2);
+  }
+  50% {
+    transform: translateY(-180px) scale(0.8);
+  }
+}
+
+@keyframes lava-goo-3 {
+  0%,
+  100% {
+    transform: translateY(0) scale(0.9);
+  }
+  50% {
+    transform: translateY(-260px) scale(1.4);
+  }
+}
+
+@keyframes lava-goo-4 {
+  0%,
+  100% {
+    transform: translateY(0) scale(1.1);
+  }
+  50% {
+    transform: translateY(-120px) scale(0.7);
+  }
+}
+
+@keyframes lava-goo-5 {
+  0%,
+  100% {
+    transform: translateY(0) scale(0.8);
+  }
+  50% {
+    transform: translateY(-220px) scale(1.2);
+  }
+}
+
+@keyframes shape-drift-1 {
+  0% {
+    transform: translate(0, 0) rotate(0deg) scale(1);
+  }
+  33% {
+    transform: translate(120px, -100px) rotate(120deg) scale(1.4);
+  }
+  66% {
+    transform: translate(-80px, -200px) rotate(240deg) scale(0.8);
+  }
+  100% {
+    transform: translate(0, 0) rotate(360deg) scale(1);
+  }
+}
+
+@keyframes shape-drift-2 {
+  0% {
+    transform: translate(0, 0) rotate(360deg) scale(0.9);
+  }
+  50% {
+    transform: translate(-140px, -150px) rotate(180deg) scale(1.3);
+  }
+  100% {
+    transform: translate(0, 0) rotate(0deg) scale(0.9);
+  }
+}
+
+@keyframes shape-drift-3 {
+  0% {
+    transform: translate(0, 0) rotate(0deg) scale(1.2);
+  }
+  33% {
+    transform: translate(-90px, 120px) rotate(-120deg) scale(0.7);
+  }
+  66% {
+    transform: translate(100px, -80px) rotate(-240deg) scale(1.5);
+  }
+  100% {
+    transform: translate(0, 0) rotate(-360deg) scale(1.2);
+  }
+}
+
+@keyframes shape-drift-4 {
+  0% {
+    transform: translate(0, 0) rotate(180deg) scale(0.8);
+  }
+  50% {
+    transform: translate(130px, 160px) rotate(360deg) scale(1.2);
+  }
+  100% {
+    transform: translate(0, 0) rotate(180deg) scale(0.8);
+  }
+}
+
+@keyframes psych-spin {
+  0% {
+    transform: rotate(0deg) scale(0.9);
+    filter: hue-rotate(0deg);
+  }
+  50% {
+    transform: rotate(180deg) scale(1.5);
+    filter: hue-rotate(180deg);
+  }
+  100% {
+    transform: rotate(360deg) scale(0.9);
+    filter: hue-rotate(360deg);
+  }
+}
+
+@keyframes psych-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+  50% {
+    transform: scale(1.4);
+    opacity: 0.9;
+  }
+}
+
+@keyframes psych-warp {
+  0% {
+    border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%;
+  }
+  34% {
+    border-radius: 70% 30% 50% 50% / 30% 60% 40% 70%;
+  }
+  67% {
+    border-radius: 50% 60% 30% 70% / 60% 40% 70% 30%;
+  }
+  100% {
+    border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%;
+  }
+}
+
+.animate-spin-gradient {
+  animation: spin-gradient var(--spin-duration, 2s) linear infinite;
+}

@@ -1,10 +1,31 @@
-import nextVitals from "eslint-config-next/core-web-vitals";
+import js from "@eslint/js";
+import globals from "globals";
+import tseslint from "typescript-eslint";
 
-const eslintConfig = [
-  ...nextVitals,
+export default tseslint.config(
   {
-    ignores: [".next/**", "out/**", "build/**"],
+    ignores: [
+      "dist/**",
+      "node_modules/**",
+      ".pnpm-store/**",
+      "coverage/**",
+      ".vercel/**",
+    ],
   },
-];
-
-export default eslintConfig;
+  js.configs.recommended,
+  ...tseslint.configs.recommended,
+  {
+    languageOptions: {
+      globals: {
+        ...globals.browser,
+        ...globals.node,
+      },
+    },
+    rules: {
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        { argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
+      ],
+    },
+  },
+);

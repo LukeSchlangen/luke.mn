@@ -270,7 +270,7 @@ export const FaqPage = Html.component({
                           "underline decoration-blue-400 hover:decoration-blue-600",
                         )
                         .children("nohello.net"),
-                      "). I've had people reach out to correct bugs in my labs, ask for career advice (some I ended up putting on this website), or to tell me they thought a joke in a talk was funny. I love that. Please don't reach out to sell me something.",
+                      "). I've had people reach out to correct bugs in my labs, ask for career advice (some I ended up putting on this website), or to tell me they thought a joke in a talk was funny. I love that. If you reach out with something specific and personal, I almost always respond.",
                     ),
                   ),
                 h.details

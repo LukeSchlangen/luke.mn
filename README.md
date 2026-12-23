@@ -37,13 +37,15 @@ Run checks and tests:
 pnpm typecheck
 pnpm lint
 pnpm test
+pnpm profile:check
+pnpm profile:sync
 ```
 
 ## Project Structure
 
 - `src/components`: Root `App` component and shared UI components (`Navbar`, `Bio`, `ProfileImage`, `Confetti`, `CopyLinkIcon`, `SocialIconBar`, etc.).
 - `src/pages`: Page components (`HomePage`, `FaqPage`, `DeployPage`, `LinksPage`, `QrPage`, `TrendingPage`, `NotFoundPage`, and modular `quiz/`).
-- `src/data`: Trending snapshots (`import.meta.glob` loader) and quiz presets/parsers/themes.
+- `src/data`: Canonical bio & social profile data (`profile.ts`, also used to generate `LukeSchlangen/README.md`), trending snapshots (`import.meta.glob` loader), and quiz presets/parsers/themes.
 - `src/types` & `src/utils`: Effect 4 `Schema` domain definitions, path parser/builder, metadata, and clipboard commands.
 - `src/routes.ts`: Typed `Route.union` and route resolver.
 - `src/entry.client.ts` & `src/entry.server.ts`: Browser hydration and Effect HTTP SSR server (including `/robots.txt`, `/sitemap.xml`, and short-link redirects).

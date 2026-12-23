@@ -15,36 +15,38 @@ pnpm build:vercel  # Build Vercel Build Output API v3 bundle (.vercel/output)
 pnpm start         # Run production SSR server (server.mjs)
 pnpm typecheck     # Type-check with tsc --noEmit
 pnpm lint          # Lint with eslint .
-pnpm test          # Run Vitest unit, Story, Play, and SSR tests
+pnpm test          # Run Vitest unit, Story, Play, and SSR tests (includes sibling drift check)
+pnpm profile:sync  # Regenerate ../LukeSchlangen/README.md from src/data/profile.ts
+pnpm profile:check # Verify ../LukeSchlangen/README.md matches src/data/profile.ts
 ```
 
 ## Companion Repo (`LukeSchlangen/LukeSchlangen`)
 
-This repo pairs with the GitHub profile repo [`LukeSchlangen/LukeSchlangen`](https://github.com/LukeSchlangen/LukeSchlangen) (which links back to `luke.mn` and is **not** a full mirror).
+This repo pairs with the minimal public GitHub profile repo [`LukeSchlangen/LukeSchlangen`](https://github.com/LukeSchlangen/LukeSchlangen), whose `README.md` is generated directly from `src/data/profile.ts` (it is **not** a full mirror of this site).
 
-- **Do NOT fetch, clone, or run `gh api` calls to `LukeSchlangen/LukeSchlangen` automatically.** Only edit it if it is already mounted in the current workspace (`../LukeSchlangen`) or explicitly attached to the chat.
-- If you modify a sync-worthy file below and `LukeSchlangen/LukeSchlangen` is **not** attached, complete the `luke.mn` edit cleanly and simply add a brief reminder at the end of your response noting which section of `LukeSchlangen/README.md` may need updating.
+- **Do NOT fetch, clone, or run `gh api` calls to `LukeSchlangen/LukeSchlangen` automatically.** Only touch it when it is mounted locally as a sibling (`../LukeSchlangen`) or explicitly attached to the chat.
+- If `../LukeSchlangen` **is** mounted locally: after editing `src/data/profile.ts`, run `pnpm profile:sync` and `pnpm profile:check` (or `pnpm test`) so `../LukeSchlangen/README.md` stays byte-for-byte in sync, and pair delivery across both repos (linked companion PRs, or direct commits and pushes to `main` when explicitly requested).
+- If `../LukeSchlangen` is **not** mounted locally: finish the `luke.mn` edit cleanly and leave a brief reminder at the end of your response to run `pnpm profile:sync` once both repos are mounted (or preview the generated output with `pnpm profile:sync -- --stdout`).
 
-### Sync-Worthy Files (Only Relevant When Changing Public Profile Copy)
+### Sync-Worthy Files
 
-- `src/components/Bio.ts` → `README.md` intro bio & "Pick Your Path" links (and `assets/banner-*.svg` if the tagline changes)
-- `src/pages/HomePage.ts` → `assets/banner-*.svg` subtitle & `README.md` hero copy
-- `src/components/ProfileImage.ts` & `public/headshots/` → `README.md` headshot URL (never copy large binaries or `*-banner.jpg` files)
-- `src/components/SocialIconBar.ts` → `README.md` primary link badges (`YouTube`, `LinkedIn`)
-- `src/components/Footer.ts` → `README.md` ownership disclaimer
-- `src/routes.ts` & `src/utils/path-builder.ts` → `README.md` links (only if a linked top-level route or theme segment is renamed/removed)
-- `src/pages/FaqPage.ts` → `README.md` FAQ anchor links (`#learning-to-code`, `#software-career`, `#communication-preferences`) (only if an anchor ID changes/is removed)
-- `src/utils/short-links.ts` → `README.md` project links (only if a linked short link like `luke.mn/strudel` changes/is removed)
+- `src/data/profile.ts` (rendered by `src/components/Bio.ts` and `src/components/SocialIconBar.ts`) → generates `LukeSchlangen/README.md` (verbatim first-person long bio + `luke.mn`, YouTube, and LinkedIn badges).
+- `scripts/sync-github-profile.mjs` → zero-dependency generator and drift checker for `LukeSchlangen/README.md`.
 
 ### Non-Triggers (Ignore Companion Repo Completely)
 
-- FAQ wording edits that don't rename anchor IDs
+- `src/pages/HomePage.ts`
+- `src/components/ProfileImage.ts` and `public/headshots/`
+- `src/components/Footer.ts`
+- `src/routes.ts` and `src/utils/path-builder.ts`
+- `src/pages/FaqPage.ts`
+- `src/utils/short-links.ts`
 - `/trending` snapshots (`src/data/trending/`)
 - `/quiz` internals (`src/data/quiz/`, `src/pages/quiz/`)
 - `/qr` or `/deploy` internals
 - Dependency bumps, lockfiles, and internal refactors
-- Never duplicate navbar chrome, switcher bars, redundant bio variants, raw redirect dumps, or full FAQ prose into `LukeSchlangen/LukeSchlangen`.
+- Keep `LukeSchlangen/README.md` minimal: never duplicate hero banners, headshots, navbar chrome, switcher bars, redundant bio variants, route directories, raw redirect dumps, or full FAQ prose into `LukeSchlangen/LukeSchlangen`.
 
 ## Profile Reminder
 
-Only if Luke's **role, employer, or core tagline** changes materially, remind him to check his 160-character GitHub profile sidebar bio at `https://github.com/settings/profile`.
+Only if Luke's **role, employer, or core tagline** changes materially, remind him to check his 160-character GitHub profile sidebar bio at `https://github.com/settings/profile` and confirm the Website field points to `https://www.luke.mn`.

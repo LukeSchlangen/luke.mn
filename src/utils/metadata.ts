@@ -2,7 +2,9 @@ import { Head } from "effect/ui";
 import { HtmlHead } from "effect/ui/html";
 import type { Theme, VibeOption } from "../types/index.ts";
 
-export const SITE_BASE_URL = "https://www.luke.mn";
+import { SITE_BASE_URL } from "../data/profile.ts";
+
+export { SITE_BASE_URL };
 
 export function getVibeIcon(vibe: VibeOption): string {
   if (vibe === "professional") {

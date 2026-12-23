@@ -1,220 +1,83 @@
 import type { Html } from "effect/ui/html";
-import type {
-  DeploymentConfiguration,
-  TenseOption,
-  Theme,
-  VerbosityOption,
-} from "../types/index.ts";
+import {
+  BIO_LINKS,
+  BIO_WORD_COUNTS,
+  type BioLinkId,
+  type BioSegment,
+  getBioParagraphs,
+} from "../data/profile.ts";
+import type { DeploymentConfiguration, Theme } from "../types/index.ts";
 import { TenseToggle, VerbosityToggle } from "./Navbar.ts";
-
-const BIO_WORD_COUNTS: Record<VerbosityOption, number> = {
-  short: 24,
-  medium: 94,
-  long: 108,
-};
 
 const blueLinkClass = "underline decoration-blue-400 hover:decoration-blue-600";
 
-function Builders<M>(h: Html.H<M>) {
-  return h.a
-    .attr("href", "https://goo.gle/builders")
-    .class(blueLinkClass)
-    .children("builders");
-}
+const GOOGLE_LETTERS = [
+  { char: "G", color: "#4285F4" },
+  { char: "o", color: "#DB4437" },
+  { char: "o", color: "#F4B400" },
+  { char: "g", color: "#4285F4" },
+  { char: "l", color: "#0F9D58" },
+  { char: "e", color: "#DB4437" },
+] as const;
 
-function CloudRun<M>(h: Html.H<M>) {
-  return h.a
-    .attr("href", "https://cloud.google.com/run")
-    .class(blueLinkClass)
-    .children("Cloud Run");
-}
-
-function Firebase<M>(h: Html.H<M>) {
-  return h.a
-    .attr("href", "https://firebase.google.com/")
-    .class(blueLinkClass)
-    .children("Firebase");
-}
-
-function GoogleAIStudio<M>(h: Html.H<M>) {
-  return h.a
-    .attr("href", "https://aistudio.google.com/")
-    .class(blueLinkClass)
-    .children("Google AI Studio");
-}
-
-function LearningFollowsExcitement<M>(h: Html.H<M>) {
-  return h.a
-    .attr("href", "https://youtu.be/n4L4gWoZJBU")
-    .class(blueLinkClass)
-    .children("learning follows excitement");
-}
-
-function TheAgentFactory<M>(h: Html.H<M>) {
-  return h.a
-    .attr(
-      "href",
-      "https://www.youtube.com/playlist?list=PLIivdWyY5sqLXR1eSkiM5bE6pFlXC-OSs",
-    )
-    .class(blueLinkClass)
-    .children(h.em("The Agent Factory"));
-}
-
-function CoFounderOfCodeChampionship<M>(h: Html.H<M>) {
-  return h.a
-    .attr("href", "https://www.codechampionship.com/")
-    .class(blueLinkClass)
+function renderGoogleWord<M>(h: Html.H<M>) {
+  return h.span
+    .class("font-jost")
     .children(
-      "co-founder of ",
-      h.span.class("font-orbitron").children("Code Championship"),
+      GOOGLE_LETTERS.map(({ char, color }) =>
+        h.span.style({ color }).children(char),
+      ),
     );
 }
 
-function DeveloperAdvocateAtGoogle<M>(h: Html.H<M>) {
+function renderBioLink<M>(h: Html.H<M>, id: BioLinkId) {
+  const bioLink = BIO_LINKS[id];
+
+  if (bioLink.style === "italic") {
+    return h.a
+      .attr("href", bioLink.href)
+      .class(blueLinkClass)
+      .children(h.em(bioLink.label));
+  }
+
+  if (bioLink.style === "google-brand") {
+    const [prefix, suffix = ""] = bioLink.label.split("Google");
+    return h.a
+      .attr("href", bioLink.href)
+      .class(blueLinkClass)
+      .children(
+        prefix || undefined,
+        renderGoogleWord(h),
+        suffix || undefined,
+      );
+  }
+
+  if (bioLink.style === "code-championship") {
+    const [prefix, suffix = ""] = bioLink.label.split("Code Championship");
+    return h.a
+      .attr("href", bioLink.href)
+      .class(blueLinkClass)
+      .children(
+        prefix || undefined,
+        h.span.class("font-orbitron").children("Code Championship"),
+        suffix || undefined,
+      );
+  }
+
   return h.a
-    .attr("href", "https://developers.google.com/profile/u/lukeschlangen")
+    .attr("href", bioLink.href)
     .class(blueLinkClass)
-    .children(
-      "developer advocate at ",
-      h.span
-        .class("font-jost")
-        .children(
-          h.span.style({ color: "#4285F4" }).children("G"),
-          h.span.style({ color: "#DB4437" }).children("o"),
-          h.span.style({ color: "#F4B400" }).children("o"),
-          h.span.style({ color: "#4285F4" }).children("g"),
-          h.span.style({ color: "#0F9D58" }).children("l"),
-          h.span.style({ color: "#DB4437" }).children("e"),
-        ),
-    );
+    .children(bioLink.label);
 }
 
-function ShortBio<M>(h: Html.H<M>, tense: TenseOption) {
-  const isFirstPerson = tense === "first-person";
-  return [
-    h.p.children(
-      isFirstPerson ? "I am a " : "Luke is a ",
-      DeveloperAdvocateAtGoogle(h),
-      " with a focus on ",
-      Builders(h),
-      ". ",
-    ),
-    h.p.children(
-      isFirstPerson ? "I am a " : "He is a ",
-      CoFounderOfCodeChampionship(h),
-      ". ",
-    ),
-    h.p.children(
-      isFirstPerson ? "I believe " : "He believes ",
-      LearningFollowsExcitement(h),
-      ".",
-    ),
-  ];
-}
-
-function MediumBio<M>(h: Html.H<M>, tense: TenseOption) {
-  const isFirstPerson = tense === "first-person";
-  return [
-    h.p.children(
-      isFirstPerson ? "I am a " : "Luke is a ",
-      DeveloperAdvocateAtGoogle(h),
-      " with a focus on ",
-      Builders(h),
-      ". ",
-      isFirstPerson ? "I help " : "He helps ",
-      "people turn their ideas into real, helpful tools. ",
-      "Right now, that's a lot of ",
-      GoogleAIStudio(h),
-      ", ",
-      Firebase(h),
-      ", and ",
-      CloudRun(h),
-      ".",
-    ),
-    h.p.children(
-      isFirstPerson ? "I believe " : "He believes ",
-      LearningFollowsExcitement(h),
-      " and ",
-      isFirstPerson ? "enjoy " : "enjoys ",
-      "giving approachable talks for beginners, because everyone is a beginner at something.",
-    ),
-    h.p.children(
-      "Previously, ",
-      isFirstPerson ? "I " : "he ",
-      "taught at a coding bootcamp and led software engineer onboarding at a Fortune 500 company.",
-    ),
-    h.p.children(
-      "Outside of Google, ",
-      isFirstPerson ? "I am a " : "he is a ",
-      CoFounderOfCodeChampionship(h),
-      isFirstPerson ? " where I lead " : " where he leads ",
-      "competitive computer coding programs for 3",
-      h.sup("rd"),
-      " to 9",
-      h.sup("th"),
-      " grade students.",
-    ),
-  ];
-}
-
-function LongBio<M>(h: Html.H<M>, tense: TenseOption) {
-  const isFirstPerson = tense === "first-person";
-  return [
-    h.p.children(
-      isFirstPerson ? "I am a " : "Luke is a ",
-      DeveloperAdvocateAtGoogle(h),
-      " with a focus on ",
-      Builders(h),
-      ". ",
-      isFirstPerson ? "I help " : "He helps ",
-      "people turn their ideas into real, helpful tools. ",
-      "Right now, that's a lot of ",
-      GoogleAIStudio(h),
-      ", ",
-      Firebase(h),
-      ", and ",
-      CloudRun(h),
-      ".",
-    ),
-    h.p.children(
-      isFirstPerson ? "I believe " : "He believes ",
-      LearningFollowsExcitement(h),
-      ". Whether hosting video series like ",
-      TheAgentFactory(h),
-      ", ",
-      h.a
-        .attr("href", "https://www.youtube.com/playlist?list=PLUk8t_ZJSGq0")
-        .class(blueLinkClass)
-        .children("creating hands-on labs"),
-      ", or ",
-      h.a
-        .attr(
-          "href",
-          "https://www.youtube.com/watch?v=eemS-UTjdb0&list=PLfvLx11x5oR1foMXSlPgwVhWzVGKRzjKR",
-        )
-        .class(blueLinkClass)
-        .children("speaking at conferences"),
-      ", ",
-      isFirstPerson ? "I love " : "he loves ",
-      "to make technology approachable, because everyone is a beginner at something.",
-    ),
-    h.p.children(
-      "Previously, ",
-      isFirstPerson ? "I " : "he ",
-      "taught at a coding bootcamp and led software engineer onboarding at a Fortune 500 company. ",
-    ),
-    h.p.children(
-      "Outside of Google, ",
-      isFirstPerson ? "I am a " : "he is a ",
-      CoFounderOfCodeChampionship(h),
-      isFirstPerson ? " where I lead " : " where he leads ",
-      "competitive computer coding programs for 3",
-      h.sup("rd"),
-      " to 9",
-      h.sup("th"),
-      " grade students.",
-    ),
-  ];
+function renderBioSegment<M>(h: Html.H<M>, segment: BioSegment) {
+  if (segment.type === "text") {
+    return segment.value;
+  }
+  if (segment.type === "sup") {
+    return h.sup(segment.value);
+  }
+  return renderBioLink(h, segment.id);
 }
 
 export function Bio<M>(
@@ -222,12 +85,10 @@ export function Bio<M>(
   theme: Theme,
   deploymentConfiguration: DeploymentConfiguration,
 ) {
-  const paragraphs =
-    theme.verbosity === "short"
-      ? ShortBio(h, theme.tense)
-      : theme.verbosity === "long"
-        ? LongBio(h, theme.tense)
-        : MediumBio(h, theme.tense);
+  const paragraphs = getBioParagraphs(theme.verbosity, theme.tense).map(
+    (paragraph) =>
+      h.p.children(paragraph.map((segment) => renderBioSegment(h, segment))),
+  );
 
   return [
     h.div

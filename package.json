@@ -10,7 +10,9 @@
     "start": "NODE_ENV=production node --conditions=production server.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "profile:sync": "node scripts/sync-github-profile.mjs",
+    "profile:check": "node scripts/sync-github-profile.mjs --check"
   },
   "dependencies": {
     "@chenglou/pretext": "^0.0.8",

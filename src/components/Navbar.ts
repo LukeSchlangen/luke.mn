@@ -27,7 +27,7 @@ export function VibeToggle<M>(
 
   return h.div
     .class(
-      `space-x-2 rounded-br-lg p-1 drop-shadow-xl md:rounded-b-lg ${textBackgroundColorClass}`,
+      `flex shrink-0 items-center gap-1.5 rounded-br-lg p-1 drop-shadow-xl min-[400px]:gap-2 md:rounded-b-lg ${textBackgroundColorClass}`,
     )
     .children(
       items.map((item) =>
@@ -71,7 +71,9 @@ export function PageToggle<M>(
   ];
 
   return h.div
-    .class(`space-x-2 rounded-b-lg p-1 drop-shadow-xl ${textBackgroundColorClass}`)
+    .class(
+      `flex shrink-0 items-center gap-1.5 rounded-b-lg p-1 drop-shadow-xl min-[400px]:gap-2 ${textBackgroundColorClass}`,
+    )
     .children(
       items.map((item) =>
         h.a
@@ -110,7 +112,7 @@ export function ColorToggle<M>(
 
   return h.div
     .class(
-      `space-x-2 rounded-bl-lg p-1 drop-shadow-xl md:rounded-b-lg ${textBackgroundColorClass}`,
+      `flex shrink-0 items-center gap-1.5 rounded-bl-lg p-1 drop-shadow-xl min-[400px]:gap-2 md:rounded-b-lg ${textBackgroundColorClass}`,
     )
     .children(
       items.map((item) =>
@@ -138,7 +140,7 @@ export function TenseToggle<M>(
 ) {
   const { tense } = theme;
 
-  return h.div.children(
+  return h.div.class("whitespace-nowrap").children(
     h.a
       .attrs({
         href: pathBuilder({
@@ -183,45 +185,50 @@ export function VerbosityToggle<M>(
     { label: "Long", value: "long" },
   ];
 
-  return h.div.class("flex items-center space-x-1").children(
-    options.map((opt, idx) =>
-      h.span
+  return h.div.class("flex items-center gap-x-1").children(
+    options.map((opt, idx) => {
+      const tooltipPositionClass =
+        idx === 0
+          ? "left-0"
+          : idx === options.length - 1
+            ? "right-0"
+            : "left-1/2 -translate-x-1/2";
+
+      return h.span
         .key(opt.value)
         .class("inline-flex items-center")
         .children(
           idx > 0 && h.span.class("mx-1 opacity-60").children("|"),
-          h.span
-            .class("group relative inline-flex items-center")
-            .children(
-              h.a
-                .attrs({
-                  href: pathBuilder({
-                    ...theme,
-                    ...deploymentConfiguration,
-                    verbosity: opt.value,
-                  }),
-                  "aria-current": verbosity === opt.value ? "true" : undefined,
-                  "aria-describedby": wordCounts
-                    ? `verbosity-tooltip-${opt.value}`
-                    : undefined,
-                })
-                .class(verbosity === opt.value ? "underline" : "")
-                .children(opt.label),
-              wordCounts !== undefined &&
-                h.span
-                  .id(`verbosity-tooltip-${opt.value}`)
-                  .attr("role", "tooltip")
-                  .class(
-                    `pointer-events-none absolute -top-8 left-1/2 z-30 -translate-x-1/2 -translate-y-1 rounded px-2 py-0.5 font-sans text-xs font-normal whitespace-nowrap opacity-0 shadow-lg transition-all duration-150 group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:translate-y-0 group-hover:opacity-100 ${
-                      isLight
-                        ? "bg-neutral-900 text-white"
-                        : "bg-neutral-100 text-neutral-900"
-                    }`,
-                  )
-                  .children(`${wordCounts[opt.value]} words`),
-            ),
-        ),
-    ),
+          h.span.class("group relative inline-flex items-center").children(
+            h.a
+              .attrs({
+                href: pathBuilder({
+                  ...theme,
+                  ...deploymentConfiguration,
+                  verbosity: opt.value,
+                }),
+                "aria-current": verbosity === opt.value ? "true" : undefined,
+                "aria-describedby": wordCounts
+                  ? `verbosity-tooltip-${opt.value}`
+                  : undefined,
+              })
+              .class(verbosity === opt.value ? "underline" : "")
+              .children(opt.label),
+            wordCounts !== undefined &&
+              h.span
+                .id(`verbosity-tooltip-${opt.value}`)
+                .attr("role", "tooltip")
+                .class(
+                  `pointer-events-none absolute -top-8 z-30 ${tooltipPositionClass} -translate-y-1 rounded px-2 py-0.5 font-sans text-xs font-normal whitespace-nowrap opacity-0 shadow-lg transition-all duration-150 group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:translate-y-0 group-hover:opacity-100 ${
+                    isLight
+                      ? "bg-neutral-900 text-white"
+                      : "bg-neutral-100 text-neutral-900"
+                  }`,
+                )
+                .children(`${wordCounts[opt.value]} words`),
+          ),
+        );
+    }),
   );
 }
 
@@ -232,10 +239,12 @@ export function Navbar<M>(
 ) {
   return h.nav
     .attr("aria-label", "Primary")
-    .class("navbar m-auto max-w-3xl min-w-fit text-3xl md:text-4xl")
+    .class(
+      "navbar m-auto w-full max-w-3xl text-2xl min-[400px]:text-3xl md:text-4xl",
+    )
     .children(
       h.div
-        .class("flex justify-between")
+        .class("flex flex-wrap items-center justify-between gap-1")
         .children(
           VibeToggle(h, theme, deploymentConfiguration),
           PageToggle(h, theme, deploymentConfiguration),

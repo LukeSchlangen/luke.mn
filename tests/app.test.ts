@@ -126,15 +126,46 @@ it.effect("renders TrendingPage history archive", () =>
   }).pipe(Effect.provide(testLayerFor("/trending/history"))),
 );
 
-it.effect("renders NotFoundPage for unknown routes and marks resolved kind as not-found", () =>
+it.effect(
+  "renders NotFoundPage for unknown routes and marks resolved kind as not-found",
+  () =>
+    Effect.gen(function* () {
+      const route = AppRoute.parse("/totally-unknown-route");
+      assert.strictEqual(route._tag, "Some");
+      if (route._tag === "Some") {
+        assert.strictEqual(resolveAppRoute(route.value).kind, "not-found");
+      }
+      const result = yield* ssr(App, Router.props(AppRoute));
+      assert.include(result.html, "This page does not exist!");
+      assert.include(result.html, "totally-unknown-route");
+    }).pipe(Effect.provide(testLayerFor("/totally-unknown-route"))),
+);
+
+it.effect("renders HomePage with mobile horizontal overflow guards", () =>
   Effect.gen(function* () {
-    const route = AppRoute.parse("/totally-unknown-route");
-    assert.strictEqual(route._tag, "Some");
-    if (route._tag === "Some") {
-      assert.strictEqual(resolveAppRoute(route.value).kind, "not-found");
-    }
     const result = yield* ssr(App, Router.props(AppRoute));
-    assert.include(result.html, "This page does not exist!");
-    assert.include(result.html, "totally-unknown-route");
-  }).pipe(Effect.provide(testLayerFor("/totally-unknown-route"))),
+    const doc = new DOMParser().parseFromString(result.html, "text/html");
+
+    const longTooltip = doc.getElementById("verbosity-tooltip-long");
+    assert.isNotNull(longTooltip);
+    assert.include(longTooltip!.className, "right-0");
+    assert.notInclude(longTooltip!.className, "-translate-x-1/2");
+
+    const shortTooltip = doc.getElementById("verbosity-tooltip-short");
+    assert.isNotNull(shortTooltip);
+    assert.include(shortTooltip!.className, "left-0");
+
+    const nav = doc.querySelector("nav");
+    assert.isNotNull(nav);
+    assert.notInclude(nav!.className, "min-w-fit");
+
+    const footer = doc.querySelector("footer");
+    assert.isNotNull(footer);
+    assert.include(footer!.className, "px-4");
+    assert.include(footer!.className, "text-balance");
+
+    const root = doc.body.firstElementChild;
+    assert.isNotNull(root);
+    assert.include(root!.className, "overflow-x-clip");
+  }).pipe(Effect.provide(testLayerFor("/"))),
 );

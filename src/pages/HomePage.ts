@@ -4,7 +4,10 @@ import { Bio } from "../components/Bio.ts";
 import { Confetti } from "../components/Confetti.ts";
 import { Footer } from "../components/Footer.ts";
 import { Navbar } from "../components/Navbar.ts";
-import { headshotPreloadLinks, ProfileImage } from "../components/ProfileImage.ts";
+import {
+  headshotPreloadLinks,
+  ProfileImage,
+} from "../components/ProfileImage.ts";
 import { SocialIconBar } from "../components/SocialIconBar.ts";
 import { DeploymentConfigurationSchema, ThemeSchema } from "../types/index.ts";
 import colorValues from "../utils/color-values.ts";
@@ -35,26 +38,30 @@ export const HomePage = Html.component({
     const { theme, deploymentConfiguration } = h.props;
     const { textColorClass, textBackgroundColorClass } = colorValues(theme);
 
-    return h.div.class(`min-h-screen w-full ${textColorClass}`).children(
-      Navbar(h, theme, deploymentConfiguration),
-      ProfileImage(h, theme),
-      h.div.class("m-auto -mt-20 w-full max-w-prose px-2").children(
-        SocialIconBar(h, theme),
+    return h.div
+      .class(`min-h-screen w-full overflow-x-clip ${textColorClass}`)
+      .children(
+        Navbar(h, theme, deploymentConfiguration),
+        ProfileImage(h, theme),
         h.div
-          .class(
-            `bio-card relative z-10 rounded-lg p-2 drop-shadow-xl md:p-4 ${textBackgroundColorClass}`,
-          )
+          .class("m-auto -mt-20 w-full max-w-prose px-2")
           .children(
-            h.header(
-              h.h1
-                .class("mb-2 pr-3 text-4xl sm:text-7xl")
-                .children("Luke Schlangen"),
-            ),
-            h.main(Bio(h, theme, deploymentConfiguration)),
+            SocialIconBar(h, theme),
+            h.div
+              .class(
+                `bio-card relative z-10 rounded-lg p-2 drop-shadow-xl md:p-4 ${textBackgroundColorClass}`,
+              )
+              .children(
+                h.header(
+                  h.h1
+                    .class("mb-2 pr-3 text-4xl sm:text-7xl")
+                    .children("Luke Schlangen"),
+                ),
+                h.main(Bio(h, theme, deploymentConfiguration)),
+              ),
           ),
-      ),
-      theme.vibe === "fun" && Confetti(h, { key: "fun-confetti" }),
-      Footer(h),
-    );
+        theme.vibe === "fun" && Confetti(h, { key: "fun-confetti" }),
+        Footer(h),
+      );
   },
 });

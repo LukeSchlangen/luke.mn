@@ -45,11 +45,7 @@ function renderBioLink<M>(h: Html.H<M>, id: BioLinkId) {
     return h.a
       .attr("href", bioLink.href)
       .class(blueLinkClass)
-      .children(
-        prefix || undefined,
-        renderGoogleWord(h),
-        suffix || undefined,
-      );
+      .children(prefix || undefined, renderGoogleWord(h), suffix || undefined);
   }
 
   if (bioLink.style === "code-championship") {
@@ -92,7 +88,9 @@ export function Bio<M>(
 
   return [
     h.div
-      .class("mb-4 flex justify-between text-sm font-light")
+      .class(
+        "mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm font-light",
+      )
       .children(
         TenseToggle(h, theme, deploymentConfiguration),
         VerbosityToggle(h, theme, deploymentConfiguration, BIO_WORD_COUNTS),
